@@ -71,3 +71,79 @@ html, body, #root {
     scroll-behavior: auto !important;
   }
 }
+
+.media-3d-scene {
+  perspective: 900px;
+}
+
+.media-card-3d {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.media-card-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.14) 48%, transparent 65%);
+  opacity: 0;
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.media-card-logo {
+  transform: translateZ(24px);
+}
+
+@media (hover: hover) {
+  .media-card-3d:hover,
+  .media-card-3d:focus-visible,
+  .media-card-3d:focus-within {
+    transform: rotateY(-7deg) rotateX(3deg) translateY(-4px) scale(1.03);
+    box-shadow:
+      0 24px 45px rgba(0, 0, 0, 0.45),
+      0 10px 28px rgba(59, 130, 246, 0.28),
+      0 0 0 1px rgba(59, 130, 246, 0.18);
+  }
+
+  .media-card-3d:hover::after,
+  .media-card-3d:focus-visible::after,
+  .media-card-3d:focus-within::after {
+    opacity: 1;
+    transform: translateX(120%);
+  }
+}
+
+@media (hover: none) {
+  .media-card-3d {
+    transform: none !important;
+  }
+
+  .media-card-logo {
+    transform: none;
+  }
+
+  .media-card-3d::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-card-3d {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .media-card-3d::after {
+    display: none;
+  }
+
+  .media-card-logo {
+    transform: none;
+  }
+}
