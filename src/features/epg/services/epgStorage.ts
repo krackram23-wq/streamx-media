@@ -1,0 +1,9 @@
+import type { EpgChannel, EpgProgramme, EpgSource } from '../types';
+
+const DB='streamx-epg';const STORES=['channels','programmes','sources'];const VER=1;
+function openDb(){return new Promise<IDBDatabase>((res,rej)=>{const r=indexedDB.open(DB,VER);r.onupgradeneeded=()=>{const d=r.result;STORES.forEach((s)=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'});});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+export async function saveEpg(channels:EpgChannel[],programmes:EpgProgramme[]){const db=await openDb();return new Promise<void>((res,rej)=>{const tx=db.transaction(['channels','programmes'],'readwrite');const cs=tx.objectStore('channels');const ps=tx.objectStore('programmes');channels.forEach((c)=>cs.put(c));programmes.forEach((p)=>ps.put(p));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+export async function loadProgrammes():Promise<EpgProgramme[]>{const db=await openDb();return new Promise((res,rej)=>{const tx=db.transaction('programmes','readonly');const r=tx.objectStore('programmes').getAll();r.onsuccess=()=>res(r.result as EpgProgramme[]);r.onerror=()=>rej(r.error);});}
+export async function saveSource(s:EpgSource){const db=await openDb();return new Promise<void>((res,rej)=>{const tx=db.transaction('sources','readwrite');tx.objectStore('sources').put(s);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+export async function loadSources():Promise<EpgSource[]>{const db=await openDb();return new Promise((res,rej)=>{const tx=db.transaction('sources','readonly');const r=tx.objectStore('sources').getAll();r.onsuccess=()=>res(r.result as EpgSource[]);r.onerror=()=>rej(r.error);});}
+export async function deleteSource(id:string){const db=await openDb();return new Promise<void>((res,rej)=>{const tx=db.transaction('sources','readwrite');tx.objectStore('sources').delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
