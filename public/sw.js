@@ -1,4 +1,4 @@
-const CACHE_NAME = 'streamx-shell-v3';
+const CACHE_NAME = 'streamx-shell-v4';
 const SHELL_URLS = ['/'];
 
 self.addEventListener('install', (event) => {

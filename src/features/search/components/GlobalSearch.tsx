@@ -13,7 +13,12 @@ export default function GlobalSearch() {
       if (e.key === 'Escape') setOpen(false);
     };
     window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    const openHandler = () => setOpen(true);
+    window.addEventListener('streamx:open-search', openHandler);
+    return () => {
+      window.removeEventListener('keydown', handler);
+      window.removeEventListener('streamx:open-search', openHandler);
+    };
   }, []);
 
   const results = useMemo(() => {

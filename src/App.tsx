@@ -16,5 +16,5 @@ import { useAppStore } from './store/useAppStore';
 export default function App() {
   const view = useAppStore((s) => s.view);
   const Page = { home: Home, live: Live, channels: Channels, categories: Categories, favorites: Favorites, recent: Recent, playlists: Playlists, network: Network, guide: Guide, settings: Settings }[view];
-  return <Layout><Page/><GlobalSearch/></Layout>;
+  return <Layout view={view}><Page/><GlobalSearch/></Layout>;
 }

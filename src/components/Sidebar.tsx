@@ -1,8 +1,9 @@
 ﻿import { useAppStore } from '../store/useAppStore';
 import { Home, Tv, List, FolderOpen, Heart, Clock, PlaySquare, Globe, Calendar, Settings as Cog, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { View } from '../types';
 
-const items: { id: View; label: string; icon: any }[] = [
+const items: { id: View; label: string; icon: LucideIcon }[] = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'live', label: 'Live TV', icon: Tv },
   { id: 'channels', label: 'All Channels', icon: List },
@@ -17,23 +18,52 @@ const items: { id: View; label: string; icon: any }[] = [
 
 export default function Sidebar() {
   const { view, setView, sidebarCollapsed, toggleSidebar } = useAppStore();
-  const asideClass = (sidebarCollapsed ? 'w-16' : 'w-[220px]') + ' transition-all duration-300 bg-[#111113] border-r border-[#27272e] flex flex-col h-full';
+  const asideClass =
+    'h-full flex-col border-r border-border bg-surface transition-all duration-200 hidden md:flex ' +
+    (sidebarCollapsed ? 'w-16' : 'w-[240px]');
   return (
     <aside className={asideClass}>
-      <div className="h-14 flex items-center px-4 border-b border-[#27272e]">
-        {!sidebarCollapsed && <span className="font-bold text-lg tracking-tight">Stream<span className="text-[#e50914]">X</span></span>}
-        <button onClick={toggleSidebar} className="ml-auto text-[#8a8a96] hover:text-white">
-          {sidebarCollapsed ? <ChevronRight size={18}/> : <ChevronLeft size={18}/>}
+      <div className="flex h-14 items-center border-b border-border px-4">
+        {!sidebarCollapsed && (
+          <span className="text-lg font-bold tracking-tight">
+            Stream
+            <span className="bg-gradient-to-r from-accent via-accent-violet to-accent-cyan bg-clip-text text-transparent">
+              X
+            </span>
+          </span>
+        )}
+        <button
+          onClick={toggleSidebar}
+          className="ml-auto rounded-md p-1 text-muted transition-colors hover:bg-elevated hover:text-ink"
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
         </button>
       </div>
-      <nav className="flex-1 overflow-y-auto py-2">
+      <nav className="flex-1 overflow-y-auto px-2 py-2" aria-label="Primary">
         {items.map((it) => {
           const Icon = it.icon;
           const active = view === it.id;
-          const cls = 'w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ' + (active ? 'bg-[#1c1c22] text-white border-l-2 border-[#e50914]' : 'text-[#8a8a96] hover:text-white hover:bg-[#16161a]');
+          const cls =
+            'relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ' +
+            (sidebarCollapsed ? 'justify-center px-0 ' : '') +
+            (active
+              ? 'bg-elevated text-ink'
+              : 'text-muted hover:bg-card hover:text-ink');
           return (
-            <button key={it.id} onClick={() => setView(it.id)} className={cls}>
-              <Icon size={18}/>
+            <button
+              key={it.id}
+              onClick={() => setView(it.id)}
+              className={cls}
+              aria-current={active ? 'page' : undefined}
+              aria-label={it.label}
+              title={sidebarCollapsed ? it.label : undefined}
+            >
+              {active && (
+                <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-accent to-accent-cyan" />
+              )}
+              <Icon size={18} className="shrink-0" />
               {!sidebarCollapsed && <span>{it.label}</span>}
             </button>
           );
